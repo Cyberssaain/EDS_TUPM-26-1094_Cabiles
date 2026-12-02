@@ -1,0 +1,63 @@
+/* Author: Gerald Angelo Q. Cabiles | ID: TUPM-26-1094 | GitHub: Cyberssaain */
+
+body {
+    background-color: #F8F8F8; /* Light Gray */
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-size: 16px;
+    color: #44443B; /* Dark Gray */
+    margin: 0;
+    padding: 0;
+}
+
+nav {
+    background-color: #44443B; /* Dark Gray */
+    color: #EC7A1C; /* Vibrant Orange */
+    padding: 10px;
+}
+
+nav a {
+    color: #EC7A1C; /* Vibrant Orange */
+    text-decoration: none;
+    margin-right: 10px;
+}
+
+nav a:hover {
+    text-decoration: underline;
+    color: #FFA500;
+}
+
+header {
+    padding: 10px;
+    background: #9B806E; /* Warm Taupe */
+    text-align: center;
+    color: #44443B; /* Dark Gray */
+}
+
+header img {
+    width: 80px;
+    height: auto;
+    max-width: 100px;
+    max-height: 100px;
+}
+
+main {
+    padding: 16px;
+}
+
+form div {
+    margin-bottom: 10px;
+}
+
+button,
+.btn {
+    background-color: #904620; /* Deep Rust Orange */
+    color: #E6E4E0; /* Light Gray */
+    border: none;
+    padding: 8px 16px;
+    cursor: pointer;
+}
+
+button:hover,
+.btn:hover {
+    background-color: #EC7A1C; /* Vibrant Orange */
+}

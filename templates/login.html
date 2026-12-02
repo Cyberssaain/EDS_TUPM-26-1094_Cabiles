@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block title %}Login{% endblock %}
+
+{% block content %}
+<h2>Login</h2>
+<form method="POST">
+    {{ form.hidden_tag() }}
+    <div>
+        {{ form.email.label }}<br>
+        {{ form.email(placeholder="Enter your email", class_="input-field") }}
+    </div>
+    <div>
+        {{ form.password.label }}<br>
+        {{ form.password(placeholder="Enter your password", class_="input-field") }}
+    </div>
+    <div>
+        {{ form.submit(class_="btn") }}
+    </div>
+</form>
+{% endblock %}
