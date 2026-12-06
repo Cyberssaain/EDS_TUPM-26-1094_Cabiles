@@ -1,0 +1,221 @@
+{% extends "base.html" %}
+{% block title %}Research Dashboard | {{ meta.topic_id }}{% endblock %}
+
+{% block content %}
+<section class="card">
+  <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1rem;">
+    <div>
+      <p style="margin:0;"><strong>Topic ID:</strong> {{ meta.topic_id }} &mdash; {{ meta.concept }}</p>
+      <h1 style="margin:0.25rem 0;">{{ meta.project_title }}</h1>
+      <p style="margin:0; color:#475569;">
+        <strong>Unique Filter:</strong> <code>{{ meta.unique_filter }}</code> |
+        <strong>Basis:</strong> {{ meta.variance_basis }}
+      </p>
+    </div>
+
+    <form method="post" action="{{ url_for('dashboard') }}">
+      {{ refresh_form.hidden_tag() }}
+      {{ refresh_form.submit(class="btn") }}
+    </form>
+  </div>
+</section>
+
+{% if analysis %}
+  <section class="card">
+    <h2>1. Dataset &amp; Pipeline Summary</h2>
+    <div class="grid-3">
+      <div class="stat-box">
+        <div>Raw Rows Loaded</div>
+        <div class="stat-value">{{ analysis.raw_row_count }}</div>
+      </div>
+      <div class="stat-box">
+        <div>Cleaned Subset Rows</div>
+        <div class="stat-value">{{ analysis.cleaning_summary.final_cleaned_rows }}</div>
+      </div>
+      <div class="stat-box">
+        <div>Flagged IQR Outliers</div>
+        <div class="stat-value">{{ analysis.cleaning_summary.flagged_outliers_count }}</div>
+      </div>
+    </div>
+    <p style="margin-top:0.9rem;">
+      <strong>Cleaning &amp; Filtering Log:</strong> Subset before dedup: {{ analysis.cleaning_summary.subset_rows_before_dedup }} |
+      Duplicates removed: {{ analysis.cleaning_summary.duplicates_removed }} |
+      Rows dropped for missing required values: {{ analysis.cleaning_summary.rows_removed_for_missing }} |
+      Pipeline runtime: {{ analysis.execution_time_ms }} ms.
+    </p>
+    <p>
+      <strong>Exports:</strong>
+      <a href="{{ url_for('protected_output', category='tables', filename=analysis.exported_files.cleaned_csv) }}">Cleaned Subset CSV</a> |
+      <a href="{{ url_for('protected_output', category='tables', filename=analysis.exported_files.groups_csv) }}">Group Comparison CSV</a> |
+      <a href="{{ url_for('protected_output', category='tables', filename=analysis.exported_files.summary_json) }}">Summary JSON</a>
+    </p>
+  </section>
+
+  <section class="card">
+    <h2>2. Statistical Results &amp; Engineering Interpretations</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Variable (Units)</th>
+            <th>Count (n)</th>
+            <th>Mean</th>
+            <th>Median</th>
+            <th>Std Dev (ddof=1)</th>
+            <th>Variance (ddof=1)</th>
+            <th>IQR</th>
+            <th>Range</th>
+            <th>Skewness</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Wind Speed (m/s)</strong></td>
+            <td>{{ analysis.statistics.wind_speed_ms.count }}</td>
+            <td>{{ analysis.statistics.wind_speed_ms.mean }}</td>
+            <td>{{ analysis.statistics.wind_speed_ms.median }}</td>
+            <td>{{ analysis.statistics.wind_speed_ms.std }}</td>
+            <td>{{ analysis.statistics.wind_speed_ms.variance }}</td>
+            <td>{{ analysis.statistics.wind_speed_ms.iqr }}</td>
+            <td>{{ analysis.statistics.wind_speed_ms.range }}</td>
+            <td>{{ analysis.statistics.wind_speed_ms.skewness }}</td>
+          </tr>
+          <tr>
+            <td><strong>Active Power (kW)</strong></td>
+            <td>{{ analysis.statistics.active_power_kw.count }}</td>
+            <td>{{ analysis.statistics.active_power_kw.mean }}</td>
+            <td>{{ analysis.statistics.active_power_kw.median }}</td>
+            <td>{{ analysis.statistics.active_power_kw.std }}</td>
+            <td>{{ analysis.statistics.active_power_kw.variance }}</td>
+            <td>{{ analysis.statistics.active_power_kw.iqr }}</td>
+            <td>{{ analysis.statistics.active_power_kw.range }}</td>
+            <td>{{ analysis.statistics.active_power_kw.skewness }}</td>
+          </tr>
+          <tr>
+            <td><strong>Power Deviation (kW / kW&sup2;)</strong></td>
+            <td>{{ analysis.statistics.power_deviation_kw.count }}</td>
+            <td>{{ analysis.statistics.power_deviation_kw.mean }}</td>
+            <td>{{ analysis.statistics.power_deviation_kw.median }}</td>
+            <td>{{ analysis.statistics.power_deviation_kw.std }}</td>
+            <td>{{ analysis.statistics.power_deviation_kw.variance }}</td>
+            <td>{{ analysis.statistics.power_deviation_kw.iqr }}</td>
+            <td>{{ analysis.statistics.power_deviation_kw.range }}</td>
+            <td>{{ analysis.statistics.power_deviation_kw.skewness }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p style="margin-top:0.85rem;">
+      <strong>Pearson Correlation (Wind Speed vs. Active Power):</strong>
+      <code>r = {{ analysis.statistics.pearson_r_wind_power }}</code> &mdash;
+      {{ analysis.statistics.interpretations.correlation }}
+    </p>
+    <p><strong>Descriptive Finding:</strong> {{ analysis.statistics.interpretations.descriptive }}</p>
+    <p><strong>Distribution &amp; Outliers:</strong> {{ analysis.statistics.interpretations.distribution }} {{ analysis.statistics.interpretations.outliers }}</p>
+
+    <h3>Group Comparison Across Operating Regimes</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Operating Regime Group</th>
+            <th>n</th>
+            <th>Mean Wind (m/s)</th>
+            <th>Mean Active Power (kW)</th>
+            <th>Median Deviation (kW)</th>
+            <th>SD Deviation (kW)</th>
+            <th>Variance Deviation (kW&sup2;)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for g in analysis.statistics.group_comparison %}
+            <tr>
+              <td>{{ g.group_label }}</td>
+              <td>{{ g.n }}</td>
+              <td>{{ g.mean_wind_ms }}</td>
+              <td>{{ g.mean_power_kw }}</td>
+              <td>{{ g.median_deviation_kw }}</td>
+              <td>{{ g.std_deviation_kw }}</td>
+              <td>{{ g.var_deviation_kw2 }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p style="margin-top:0.65rem;"><strong>Group Interpretation:</strong> {{ analysis.statistics.interpretations.groups }}</p>
+  </section>
+
+  <section class="card">
+    <h2>3. Static Visualizations (3 Required Graphs)</h2>
+    <div class="grid-3">
+      <div>
+        <h4>Graph 1: Power Curve Scatter</h4>
+        <img class="viz-img" src="{{ url_for('protected_output', category='static', filename=analysis.visualizations.scatter_png) }}" alt="Power Curve Scatter Plot" />
+        <p style="font-size:0.88rem; color:#475569;">Shows measured active power (kW) vs. wind speed (m/s) against the reference curve by operating regime.</p>
+      </div>
+      <div>
+        <h4>Graph 2: Regime Deviation Boxplot</h4>
+        <img class="viz-img" src="{{ url_for('protected_output', category='static', filename=analysis.visualizations.boxplot_png) }}" alt="Power Deviation Boxplot" />
+        <p style="font-size:0.88rem; color:#475569;">Compares power deviation spread and median shifts between moderate and high wind regimes.</p>
+      </div>
+      <div>
+        <h4>Graph 3: Deviation Histogram &amp; IQR Fences</h4>
+        <img class="viz-img" src="{{ url_for('protected_output', category='static', filename=analysis.visualizations.histogram_png) }}" alt="Power Deviation Histogram" />
+        <p style="font-size:0.88rem; color:#475569;">Displays deviation frequency distribution and 1.5&times;IQR fences flagging extreme excursions.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>4. Playable Data Animations (2 Required Animations)</h2>
+    <p style="color:#475569;">
+      Use the built-in <strong>Play</strong> and <strong>Pause</strong> buttons inside each interactive frame. Animation 1 progresses
+      chronologically across timestamps (kW), while Animation 2 steps through a sliding observation window of wind speed (m/s)
+      versus power deviation (kW).
+    </p>
+    <div class="grid-2">
+      <div>
+        <h4>Animation 1: Cumulative Time-Series Progression</h4>
+        <iframe class="anim-frame" src="{{ url_for('protected_output', category='animations', filename=analysis.visualizations.anim_timeseries_html) }}" title="Animation 1 Time Series"></iframe>
+      </div>
+      <div>
+        <h4>Animation 2: Sliding Window Wind vs. Deviation</h4>
+        <iframe class="anim-frame" src="{{ url_for('protected_output', category='animations', filename=analysis.visualizations.anim_rolling_html) }}" title="Animation 2 Sliding Window"></iframe>
+      </div>
+    </div>
+  </section>
+{% endif %}
+
+{% if recent_runs %}
+  <section class="card">
+    <h2>Recent Pipeline Execution Logs</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Run #</th>
+            <th>Topic ID</th>
+            <th>Filtered Rows</th>
+            <th>Cleaned Rows</th>
+            <th>IQR Outliers</th>
+            <th>Triggered By</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in recent_runs %}
+            <tr>
+              <td>{{ r.id }}</td>
+              <td>{{ r.topic_id }}</td>
+              <td>{{ r.filtered_rows }}</td>
+              <td>{{ r.cleaned_rows }}</td>
+              <td>{{ r.flagged_outliers }}</td>
+              <td>{{ r.triggered_by or 'system' }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% endif %}
+{% endblock %}

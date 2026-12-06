@@ -1,21 +1,42 @@
-{% extends 'base.html' %}
-
-{% block title %}Login{% endblock %}
+{% extends "base.html" %}
+{% block title %}Sign In | {{ meta.topic_id }}{% endblock %}
 
 {% block content %}
-<h2>Login</h2>
-<form method="POST">
-    {{ form.hidden_tag() }}
-    <div>
-        {{ form.email.label }}<br>
-        {{ form.email(placeholder="Enter your email", class_="input-field") }}
+<div class="auth-shell">
+  <div class="card" style="padding:0; overflow:hidden;">
+    <div class="auth-banner">
+      <div><span class="auth-pulse-dot"></span><strong>{{ meta.topic_id }} Telemetry Portal</strong></div>
+      <h2 style="margin:0.4rem 0 0.2rem 0;">Sign In</h2>
+      <p style="margin:0; font-size:0.9rem; opacity:0.9;">Access protected wind-turbine power curve analytics.</p>
     </div>
-    <div>
-        {{ form.password.label }}<br>
-        {{ form.password(placeholder="Enter your password", class_="input-field") }}
+
+    <div style="padding:1.5rem;">
+      <form method="post" action="{{ url_for('login') }}" novalidate>
+        {{ form.hidden_tag() }}
+
+        <div class="form-group">
+          {{ form.email.label }}
+          {{ form.email(class="form-control", placeholder="you@example.com") }}
+          {% for error in form.email.errors %}
+            <div class="error-text">{{ error }}</div>
+          {% endfor %}
+        </div>
+
+        <div class="form-group">
+          {{ form.password.label }}
+          {{ form.password(class="form-control", placeholder="Enter your password") }}
+          {% for error in form.password.errors %}
+            <div class="error-text">{{ error }}</div>
+          {% endfor %}
+        </div>
+
+        {{ form.submit(class="btn", style="width:100%;") }}
+      </form>
+
+      <p style="margin-top:1rem; font-size:0.9rem;">
+        Need an account? <a href="{{ url_for('register') }}">Register here</a>.
+      </p>
     </div>
-    <div>
-        {{ form.submit(class_="btn") }}
-    </div>
-</form>
+  </div>
+</div>
 {% endblock %}

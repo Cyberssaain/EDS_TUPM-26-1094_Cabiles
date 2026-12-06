@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Signed Out | {{ meta.topic_id }}{% endblock %}
+
+{% block content %}
+<div class="auth-shell">
+  <div class="card" style="text-align:center; padding:2rem;">
+    <div class="signout-check" aria-hidden="true">&#10003;</div>
+    <h2>Session Ended</h2>
+    <p style="color:#475569;">
+      You have been signed out of <strong>{{ meta.topic_id }}</strong>. Protected dashboard views and research
+      files now require authentication again.
+    </p>
+    <a class="btn" href="{{ url_for('login') }}">Return to Sign In</a>
+    <a class="btn btn-secondary" href="{{ url_for('home') }}">Back to Home</a>
+  </div>
+</div>
+{% endblock %}

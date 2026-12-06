@@ -1,23 +1,58 @@
-<!-- templates/register.html -->
-{% extends 'base.html' %}
-
-{% block title %}Register{% endblock %}
+{% extends "base.html" %}
+{% block title %}Sign Up | {{ meta.topic_id }}{% endblock %}
 
 {% block content %}
-<h2>Create a New Account</h2>
-<p>Please fill in the details below:</p>
-<form method="POST">
-    {{ form.hidden_tag() }}
-    <div>
-        {{ form.email.label }}<br>
-        {{ form.email(size=30, placeholder="student@tup.edu.ph", class_="input-field") }}
+<div class="auth-shell">
+  <div class="card" style="padding:0; overflow:hidden;">
+    <div class="auth-banner">
+      <div><span class="auth-pulse-dot"></span><strong>{{ meta.topic_id }} Account Registration</strong></div>
+      <h2 style="margin:0.4rem 0 0.2rem 0;">Create Account</h2>
+      <p style="margin:0; font-size:0.9rem; opacity:0.9;">Register to explore the protected research workspace.</p>
     </div>
-    <div>
-        {{ form.password.label }}<br>
-        {{ form.password(size=30, placeholder="Create a password", class_="input-field") }}
+
+    <div style="padding:1.5rem;">
+      <form method="post" action="{{ url_for('register') }}" novalidate>
+        {{ form.hidden_tag() }}
+
+        <div class="form-group">
+          {{ form.email.label }}
+          {{ form.email(class="form-control", placeholder="you@example.com") }}
+          {% for error in form.email.errors %}
+            <div class="error-text">{{ error }}</div>
+          {% endfor %}
+        </div>
+
+        <div class="form-group">
+          {{ form.password.label }}
+          {{ form.password(class="form-control", placeholder="At least 6 characters") }}
+          {% for error in form.password.errors %}
+            <div class="error-text">{{ error }}</div>
+          {% endfor %}
+        </div>
+
+        <div class="form-group">
+          {{ form.confirm_password.label }}
+          {{ form.confirm_password(class="form-control", placeholder="Re-enter your password") }}
+          {% for error in form.confirm_password.errors %}
+            <div class="error-text">{{ error }}</div>
+          {% endfor %}
+        </div>
+
+        <div class="form-group">
+          {{ form.role.label }}
+          {{ form.role(class="form-control") }}
+          {% for error in form.role.errors %}
+            <div class="error-text">{{ error }}</div>
+          {% endfor %}
+        </div>
+
+        {{ form.submit(class="btn", style="width:100%;") }}
+      </form>
+
+      <p style="margin-top:1rem; font-size:0.9rem;">
+        Already registered? <a href="{{ url_for('login') }}">Sign in</a>.
+      </p>
     </div>
-    <div>
-        {{ form.submit(class_="btn") }}
-    </div>
-</form>
+  </div>
+</div>
 {% endblock %}

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}{{ meta.project_title }} | {{ meta.topic_id }}{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand-mark" href="{{ url_for('home') }}">
+      <span class="rotor-badge" aria-hidden="true">&#10033;</span>
+      <span>{{ meta.topic_id }} &bull; {{ meta.researcher_name }} ({{ meta.student_id }})</span>
+    </a>
+
+    <nav class="nav-links" aria-label="Primary Navigation">
+      <a href="{{ url_for('home') }}">Home</a>
+      <a href="{{ url_for('about') }}">Methodology</a>
+      <a href="{{ url_for('contact') }}">Contact</a>
+      {% if current_user.is_authenticated %}
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('dataset_view') }}">Dataset &amp; Analysis</a>
+        <a href="{{ url_for('students') }}">Roster</a>
+        <a href="{{ url_for('profile') }}">Profile</a>
+        <form action="{{ url_for('logout') }}" method="post" style="display:inline;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <button type="submit">Sign Out</button>
+        </form>
+      {% else %}
+        <a href="{{ url_for('login') }}">Sign In</a>
+        <a href="{{ url_for('register') }}">Sign Up</a>
+      {% endif %}
+    </nav>
+  </header>
+
+  <main class="container">
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <ul class="flash-list">
+          {% for message in messages %}
+            <li class="flash-item">{{ message }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <script src="{{ url_for('static', filename='js/ui.js') }}"></script>
+</body>
+</html>

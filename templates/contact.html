@@ -1,10 +1,12 @@
-{% extends 'base.html' %}
-
-{% block title %}Contact{% endblock %}
+{% extends "base.html" %}
+{% block title %}Contact | {{ meta.topic_id }}{% endblock %}
 
 {% block content %}
-<h2>Contact Us</h2>
-<p>Instructor: Engr. Gilfred Allen M. Madrigal</p>
-<p>Instructor Email: gilfredallen_madrigal@tup.edu.ph</p>
-<p>Student: Gerald Angelo Q. Cabiles (ID: TUPM-26-1094) | GitHub: Cyberssaain</p>
+<section class="card">
+  <h1>Researcher &amp; Repository Details</h1>
+  <p><strong>Name:</strong> {{ meta.researcher_name }}</p>
+  <p><strong>Student ID:</strong> {{ meta.student_id }}</p>
+  <p><strong>GitHub Username:</strong> {{ meta.github_handle }}</p>
+  <p><strong>Topic ID:</strong> {{ meta.topic_id }} &mdash; {{ meta.pillar }}</p>
+</section>
 {% endblock %}

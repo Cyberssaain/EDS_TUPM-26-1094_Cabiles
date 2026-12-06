@@ -1,9 +1,24 @@
-{% extends 'base.html' %}
-
-{% block title %}About{% endblock %}
+{% extends "base.html" %}
+{% block title %}Methodology | {{ meta.topic_id }}{% endblock %}
 
 {% block content %}
-<h2>About This App</h2>
-<p>This Flask application demonstrates routing, Jinja2 templates, form validation with Flask-WTF, database persistence with SQLAlchemy, and user authentication with Flask-Login.</p>
-<p>Developed by Gerald Angelo Q. Cabiles (ID: TUPM-26-1094, GitHub: Cyberssaain).</p>
+<section class="card">
+  <h1>Methodology &amp; System Overview ({{ meta.topic_id }})</h1>
+  <p>
+    <strong>Dataset &amp; Unique Filter:</strong> The pipeline ingests wind turbine SCADA telemetry and filters to
+    <code>{{ meta.unique_filter }}</code>. It standardizes timestamps and numeric units, removes exact duplicate records,
+    drops rows with missing required fields, computes power deviation (<code>active_power_kw - reference_power_kw</code>),
+    and flags outliers using the 1.5&times;IQR rule without silently replacing failed calculations with zeros.
+  </p>
+  <p>
+    <strong>Statistical Basis:</strong> {{ meta.variance_basis }}. Group comparisons contrast
+    <em>Moderate Wind (3.0–8.5 m/s)</em> against <em>High Wind (&gt; 8.5 m/s)</em>.
+  </p>
+  <p>
+    <strong>Limitations &amp; Paper Alignment:</strong> Findings reflect descriptive and correlational patterns on the
+    evaluated dataset subset and do not establish causation or certified fault diagnosis. All tables, metrics, static
+    graphs, and animations match the 6–10 page IEEE research paper prepared by {{ meta.researcher_name }}
+    ({{ meta.student_id }}).
+  </p>
+</section>
 {% endblock %}

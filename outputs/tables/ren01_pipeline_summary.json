@@ -1,0 +1,101 @@
+{
+  "meta": {
+    "topic_id": "REN-01",
+    "pillar": "Renewable Energy Systems (Pillar 4)",
+    "concept": "Power Curve Deviation",
+    "project_title": "Wind Turbine Power Curve Deviation & Telemetry Analytics Dashboard",
+    "researcher_name": "Gerald Angelo Q. Cabiles",
+    "student_id": "TUPM-26-1094",
+    "github_handle": "Cyberssaain",
+    "unique_filter": "turbine_id == 'T01' and wind_speed_ms >= 3.0",
+    "group_column": "operating_regime",
+    "groups": [
+      "Moderate Wind (3.0\u20138.5 m/s)",
+      "High Wind (> 8.5 m/s)"
+    ],
+    "ddof": 1,
+    "variance_basis": "Sample variance and sample standard deviation (ddof = 1)"
+  },
+  "cleaning_summary": {
+    "subset_rows_before_dedup": 154,
+    "duplicates_removed": 1,
+    "missing_cells_detected_in_subset": 1,
+    "rows_removed_for_missing": 1,
+    "final_cleaned_rows": 152,
+    "iqr_q1_kw": -119.0875,
+    "iqr_q3_kw": 14.34,
+    "iqr_value_kw": 133.4275,
+    "iqr_lower_fence_kw": -319.2287,
+    "iqr_upper_fence_kw": 214.4813,
+    "flagged_outliers_count": 1
+  },
+  "statistics": {
+    "ddof": 1,
+    "wind_speed_ms": {
+      "count": 152,
+      "mean": 8.0942,
+      "median": 8.08,
+      "std": 2.5537,
+      "variance": 6.5213,
+      "iqr": 3.465,
+      "range": 11.72,
+      "skewness": 0.0739
+    },
+    "active_power_kw": {
+      "count": 152,
+      "mean": 1017.8475,
+      "median": 925.42,
+      "std": 680.3615,
+      "variance": 462891.753,
+      "iqr": 1357.4725,
+      "range": 2150.0,
+      "skewness": 0.1277
+    },
+    "power_deviation_kw": {
+      "count": 152,
+      "mean": -48.7405,
+      "median": -45.745,
+      "std": 110.3666,
+      "variance": 12180.7785,
+      "iqr": 133.4275,
+      "range": 785.64,
+      "skewness": -0.4649
+    },
+    "pearson_r_wind_power": 0.9517,
+    "group_comparison": [
+      {
+        "group_label": "Moderate Wind (3.0\u20138.5 m/s)",
+        "n": 90,
+        "mean_wind_ms": 6.387,
+        "mean_power_kw": 525.4,
+        "median_deviation_kw": -34.97,
+        "std_deviation_kw": 102.89,
+        "var_deviation_kw2": 10586.27
+      },
+      {
+        "group_label": "High Wind (> 8.5 m/s)",
+        "n": 62,
+        "mean_wind_ms": 10.572,
+        "mean_power_kw": 1732.69,
+        "median_deviation_kw": -57.99,
+        "std_deviation_kw": 120.17,
+        "var_deviation_kw2": 14440.0
+      }
+    ],
+    "interpretations": {
+      "descriptive": "Across n = 152 cleaned T01 intervals (>= 3.0 m/s), mean active power is 1017.8475 kW (median 925.42 kW, sample SD 680.3615 kW, sample variance 462891.753 kW^2, ddof=1).",
+      "distribution": "Power deviation has skewness -0.4649 and IQR 133.4275 kW (range 785.64 kW), indicating whether occasional negative excursions pull the mean.",
+      "outliers": "IQR fencing (Q1 - 1.5*IQR to Q3 + 1.5*IQR) flags unusual power deviations as statistical candidates for curtailment, high turbulence, or sensor anomalies\u2014not automatic hardware faults.",
+      "correlation": "Measures linear association between wind speed (m/s) and active power (kW); note that standard wind turbine power curves follow a nonlinear cubic/capped profile.",
+      "groups": "Comparing Moderate Wind (3.0\u20138.5 m/s) against High Wind (> 8.5 m/s) shows how output and deviation spread shift as the turbine approaches or reaches rated power behavior."
+    }
+  },
+  "visualizations": {
+    "scatter_png": "ren01_power_curve_scatter.png",
+    "boxplot_png": "ren01_deviation_boxplot.png",
+    "histogram_png": "ren01_deviation_histogram.png",
+    "anim_timeseries_html": "ren01_anim_timeseries.html",
+    "anim_rolling_html": "ren01_anim_rolling_deviation.html"
+  },
+  "execution_time_ms": 26784.95
+}

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Dataset &amp; Analysis | {{ meta.topic_id }}{% endblock %}
+
+{% block content %}
+<section class="card">
+  <h1>Cleaned Dataset &amp; Pipeline Audit ({{ meta.topic_id }})</h1>
+  {% if analysis %}
+    <p><strong>Unique Filter Applied:</strong> <code>{{ meta.unique_filter }}</code></p>
+    <p>
+      <strong>Cleaning Summary:</strong>
+      Duplicates removed: {{ analysis.cleaning_summary.duplicates_removed }},
+      Rows removed due to missing required fields: {{ analysis.cleaning_summary.rows_removed_for_missing }},
+      IQR fences: [{{ analysis.cleaning_summary.iqr_lower_fence_kw }} kW, {{ analysis.cleaning_summary.iqr_upper_fence_kw }} kW],
+      Final cleaned rows: {{ analysis.cleaning_summary.final_cleaned_rows }}.
+    </p>
+
+    <h3>Cleaned Data Preview (First 12 Rows)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Timestamp</th>
+            <th>Turbine</th>
+            <th>Operating Regime</th>
+            <th>Wind (m/s)</th>
+            <th>Active Power (kW)</th>
+            <th>Reference (kW)</th>
+            <th>Deviation (kW)</th>
+            <th>IQR Outlier Flag</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in analysis.preview_rows %}
+            <tr>
+              <td>{{ row.timestamp }}</td>
+              <td>{{ row.turbine_id }}</td>
+              <td>{{ row.operating_regime }}</td>
+              <td>{{ row.wind_speed_ms }}</td>
+              <td>{{ row.active_power_kw }}</td>
+              <td>{{ row.reference_power_kw }}</td>
+              <td>{{ row.power_deviation_kw | round(2) }}</td>
+              <td>{{ 'Flagged' if row.is_outlier_iqr else 'Normal' }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p>No analysis results available yet. Open the <a href="{{ url_for('dashboard') }}">Dashboard</a> to run the pipeline.</p>
+  {% endif %}
+</section>
+{% endblock %}

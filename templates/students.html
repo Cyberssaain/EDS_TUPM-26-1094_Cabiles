@@ -1,24 +1,52 @@
-<!-- templates/students.html -->
-{% extends 'base.html' %}
-
-{% block title %}Students{% endblock %}
+{% extends "base.html" %}
+{% block title %}Research Roster | {{ meta.topic_id }}{% endblock %}
 
 {% block content %}
-<h2>Student List</h2>
-<p>Total Students: {{ students|length }}</p>
+<section class="card">
+  <h1>Research Team Roster (Lab 10 Extension)</h1>
+  {% if current_user.role == 'admin' %}
+    <form method="post" action="{{ url_for('add_student') }}" class="grid-3" style="margin-bottom:1.25rem;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <input class="form-control" type="text" name="name" placeholder="Full Name" required />
+      <input class="form-control" type="email" name="email" placeholder="Email Address" required />
+      <button class="btn" type="submit">Add Member</button>
+    </form>
+  {% endif %}
 
-<form method="POST" action="{{ url_for('add_student') }}">
-    <input type="text" name="name" placeholder="Full Name" required>
-    <input type="email" name="email" placeholder="Email" required>
-    <button type="submit">Add Student</button>
-</form>
-
-<ul>
-    {% for student in students %}
-        <li>
-            <strong>{{ student.full_name }}</strong> ({{ student.email }})
-            <a href="{{ url_for('delete_student', id=student.id) }}">Delete</a>
-        </li>
-    {% endfor %}
-</ul>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Full Name</th>
+          <th>Email</th>
+          {% if current_user.role == 'admin' %}
+            <th>Action</th>
+          {% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in students %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ s.full_name }}</td>
+            <td>{{ s.email }}</td>
+            {% if current_user.role == 'admin' %}
+              <td>
+                <form method="post" action="{{ url_for('delete_student', id=s.id) }}" style="display:inline;">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                  <button class="btn btn-danger" type="submit">Delete</button>
+                </form>
+              </td>
+            {% endif %}
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="4">No roster entries recorded yet.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
 {% endblock %}

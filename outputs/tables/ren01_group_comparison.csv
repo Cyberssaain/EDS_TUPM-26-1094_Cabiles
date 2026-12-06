@@ -1,0 +1,3 @@
+group_label,n,mean_wind_ms,mean_power_kw,median_deviation_kw,std_deviation_kw,var_deviation_kw2
+Moderate Wind (3.0–8.5 m/s),90,6.387,525.4,-34.97,102.89,10586.27
+High Wind (> 8.5 m/s),62,10.572,1732.69,-57.99,120.17,14440.0
